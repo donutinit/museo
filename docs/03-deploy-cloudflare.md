@@ -2,17 +2,20 @@
 
 el sitio se sirve desde Workers Static Assets; la media desde un bucket R2.
 
-## piezas
+## variantes del sitio
 
-| pieza | nombre | hostname |
-|---|---|---|
-| worker | `museo` | `www.vondiego.com` |
-| worker | `museo-von` | `von.vondiego.com` |
-| worker | `museo-dev` | `dev.vondiego.com` |
-| worker | `museo-tube` | `tube.vondiego.com` |
-| worker | `museo-ig` | `ig.vondiego.com` |
-| worker | `museo-raw` | `raw.vondiego.com` |
-| bucket r2 | `museo` | `media.vondiego.com` |
+Las seis variantes comparten obra fotográfica en `src/content/projects/`, cintas en `src/data/videos.ts` y media en el bucket R2 `museo` (`media.vondiego.com`). Lo que cambia es cómo se presenta el archivo.
+
+| Host | Presentación | Páginas | Worker | Configuración de Wrangler |
+|---|---|---|---|---|
+| `www.vondiego.com` | hoja de contacto | `src/pages/` | `museo` | `wrangler.jsonc` |
+| `von.vondiego.com` | gitweb | `von/pages/` | `museo-von` | `wrangler.von.jsonc` |
+| `dev.vondiego.com` | sitio de software | `dev/pages/` | `museo-dev` | `wrangler.dev.jsonc` |
+| `tube.vondiego.com` | canal de videos | `tube/pages/` | `museo-tube` | `wrangler.tube.jsonc` |
+| `ig.vondiego.com` | perfil fotográfico | `ig/pages/` | `museo-ig` | `wrangler.ig.jsonc` |
+| `raw.vondiego.com` | HTML sin piel | `raw/pages/` | `museo-raw` | `wrangler.raw.jsonc` |
+
+Cada push a `main` intenta desplegar las seis a partir del mismo commit. El historial del código está en Git y Actions registra cada intento de publicación. Si se detiene a la mitad, revisa el resultado por Worker: puede que unas variantes sí hayan cambiado y otras no.
 
 ## von
 
@@ -31,7 +34,6 @@ el mismo catálogo de cintas y la misma media. Un rollo nuevo sale en los dos.
 ```bash
 npm run dev:von
 npm run build:von
-npx wrangler@4.129.0 deploy --config wrangler.von.jsonc
 ```
 
 El push a `main` despliega los seis: `museo`, `museo-von`, `museo-dev`, `museo-tube`, `museo-ig` y `museo-raw`.
@@ -65,7 +67,6 @@ demo y la fecha es el número de versión (`dev/lib/producto.ts`).
 ```bash
 npm run dev:dev
 npm run build:dev
-npx wrangler@4.129.0 deploy --config wrangler.dev.jsonc
 ```
 
 El push a `main` lo despliega al final, después de `museo` y `museo-von`.
@@ -97,7 +98,6 @@ un short y un rollo es una playlist de fotos (`tube/lib/canal.ts`).
 ```bash
 npm run dev:tube
 npm run build:tube
-npx wrangler@4.129.0 deploy --config wrangler.tube.jsonc
 ```
 
 El push a `main` lo despliega al final, después de los otros tres.
@@ -138,7 +138,6 @@ del perfil vive en `/about/reels/`.
 ```bash
 npm run dev:ig
 npm run build:ig
-npx wrangler@4.129.0 deploy --config wrangler.ig.jsonc
 ```
 
 El push a `main` lo despliega al final, después de los otros cuatro.
@@ -184,7 +183,6 @@ play.
 ```bash
 npm run dev:raw
 npm run build:raw
-npx wrangler@4.129.0 deploy --config wrangler.raw.jsonc
 ```
 
 El push a `main` lo despliega al final, después de los otros cinco.
@@ -199,67 +197,19 @@ subtítulos a través de `von/lib/subtitulos.ts`. Como tiene las rutas de www,
 también trae sus mismos `_redirects`. Sin sitemap; el canónico de cada página
 apunta a `www.vondiego.com`.
 
-## deploy manual (desde local)
+## despliegue con GitHub Actions
 
-necesitás las credenciales en un archivo fuera del repo:
+`.github/workflows/build.yml` valida el código y los derivados, construye las seis variantes y las publica con Wrangler en cada push a `main`. También se puede volver a ejecutar el workflow desde Actions. No hace falta exportar credenciales ni desplegar a mano desde el equipo local.
 
-```sh
-# ~/.config/cloudflare/portfolio.env   (chmod 600, NO commitear)
-CLOUDFLARE_API_TOKEN=...
-CLOUDFLARE_ACCOUNT_ID=...
-R2_ACCESS_KEY_ID=...
-R2_SECRET_ACCESS_KEY=...
-```
+Los secrets de Actions son `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. CI debe usar un token propio y de alcance mínimo: `Workers Scripts:Edit` y `Account Settings:Read`, sin el filtro de IP del token de uso local. El despliegue no necesita tocar DNS, purgar caché ni escribir en R2. Cambiar credenciales, dominios o ajustes de zona requiere autorización.
 
-luego:
+## subir media a R2
+
+La media se sube por separado, solo cuando se pida. Los ejemplos suponen que `rclone` ya tiene un remoto autorizado `r2`, con un archivo de configuración protegido fuera del repo. Si no existe, no improvises con una llave global. No copies credenciales, no las exportes y no las pases en la línea de comandos.
+
+Para video, comprueba con `ffprobe` que sea H.264 (`avc1`, `yuv420p`) y AAC-LC estéreo a 48 kHz, con `faststart`. Conserva el original antes de reemplazarlo y prefiere [un nombre nuevo](#cache-bust) para no servir la versión anterior por caché.
 
 ```bash
-set -a; . ~/.config/cloudflare/portfolio.env; set +a
-npm ci --ignore-scripts && npm rebuild sharp esbuild
-npm run check && npm run build
-npx wrangler@4.129.0 deploy
-```
-
-## deploy automático (github actions)
-
-`.github/workflows/build.yml` hace lo mismo en cada push a `main`.
-
-requiere dos secrets en el repo (Settings → Secrets → Actions):
-
-- `CLOUDFLARE_API_TOKEN`
-- `CLOUDFLARE_ACCOUNT_ID`
-
-⚠️ **el token de CI no puede tener filtro de IP.** los runners de github
-salen por rangos de azure, no por tu IP de casa.
-
-permisos mínimos para desplegar:
-
-| tipo | permiso |
-|---|---|
-| Account | Workers Scripts:Edit |
-| Account | Account Settings:Read |
-
-**estado actual:** se está usando el mismo token que para trabajo local, que
-además trae `Workers R2 Storage:Edit`, `DNS:Edit` y `Cache Purge`. Funciona,
-pero le da a CI más alcance del necesario: si el token se filtrara desde
-Actions, alcanzaría para tocar el DNS de `vondiego.com` o borrar el bucket.
-
-Si algún día querés apretar eso, hacé un token nuevo solo con los dos
-permisos de la tabla y reemplazá el secret. El deploy no necesita nada más.
-
-## subir media a r2
-
-`rclone` configurado por variables de entorno, sin escribir secretos a disco:
-
-```bash
-set -a; . ~/.config/cloudflare/portfolio.env; set +a
-export RCLONE_CONFIG_R2_TYPE=s3
-export RCLONE_CONFIG_R2_PROVIDER=Cloudflare
-export RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
-export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
-export RCLONE_CONFIG_R2_ENDPOINT="https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com"
-export RCLONE_CONFIG_R2_REGION=auto
-
 rclone copy ./videos r2:museo/videos \
   --header-upload "Cache-Control: public, max-age=31536000, immutable" \
   --transfers 4 --progress
@@ -354,27 +304,9 @@ git add -A && git commit -m "agregar cinta nueva" && git push
 Si te saltas el paso 1, el sitio va a apuntar a un archivo que no existe (404).
 Si te saltas el paso 3, el archivo está en R2 pero nadie lo ve.
 
-### los secrets de CI
-
-El deploy automático necesita dos secrets en
-Settings → Secrets and variables → Actions:
-
-| secret | valor |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | un token **sin filtro de IP** |
-| `CLOUDFLARE_ACCOUNT_ID` | lo saca el dashboard: Workers & Pages → Overview, columna derecha |
-
-**Ya están puestos** (sept 2026). Ver la nota de alcance del token en
-"deploy automático" más arriba.
-
-Para desplegar a mano sin pasar por CI:
-
-```bash
-set -a; . ~/.config/cloudflare/portfolio.env; set +a
-npm run build && npx wrangler@4.129.0 deploy
-```
-
 ## costos
+
+Mantén el sitio en el plan gratuito. Antes de modificar la entrega de media o activar un servicio, revisa los [precios vigentes de R2](https://developers.cloudflare.com/r2/pricing/) y el consumo de almacenamiento, escrituras y lecturas. Reporta el impacto estimado. No habilites funciones de pago, como Argo Smart Routing, Cloudflare Images, Image Resizing o Cache Reserve. Prefiere derivados pregenerados y archivos estáticos a un Worker que procese cada solicitud de media. Los ajustes de zona afectan también a otros sitios de `vondiego.com`.
 
 ### quién puede cobrar
 
@@ -390,11 +322,9 @@ las peticiones a static assets son gratis e ilimitadas.
 | Clase B | lecturas: bajar un archivo | 10 millones | $0.36/M |
 | egress | ancho de banda de salida | **siempre $0** | — |
 
-### dónde estamos (migración inicial, sept 2026)
+### referencia histórica (migración inicial, septiembre de 2026)
 
-- **almacenamiento:** 1.4 GB de 10 GB — 14%
-- **Clase A:** 252 operaciones de 1,000,000 — las subidas de la migración
-- **Clase B:** ~250 de 10,000,000
+El bucket tenía 1.4 GB. La migración usó 252 operaciones Clase A y alrededor de 250 Clase B. Son cifras históricas, no el consumo actual.
 
 ### por qué Clase B no escala con las visitas
 
@@ -436,25 +366,18 @@ tardaron. Tenlo en cuenta antes de subir una tanda grande.
 la media se sirve con `immutable` y cache de un año. si reemplazás un
 archivo con el mismo nombre, el edge va a seguir sirviendo el viejo.
 
-dos salidas:
+Opciones:
 
 1. **nombre nuevo** (preferido): `parto-v2.mp4` y apuntar el contenido ahí.
 2. **query string**: `?v=20260617-2034`, como ya hace `presentacion-nave.mp4`.
 3. **purga**: dashboard → Caching → Purge, o por API con el permiso
    `Cache Purge:Purge`.
 
-## rollback
+## volver a una versión anterior
 
-si el sitio en Workers se rompe y necesitás volver al stack de docker:
+Si un cambio causó una regresión y se autorizó revertirlo, ubica el commit en Git y la corrida correspondiente en Actions. Usa `git revert` y publica la reversión con el flujo normal. No hace falta cambiar DNS. El contenido de R2 no sigue el historial de Git; para volver a otra versión de un archivo, comprueba que siga disponible en R2.
 
-1. en el dashboard del tunnel, volver a agregar el public hostname
-   `www.vondiego.com` → `http://localhost:30303`
-2. eso recrea el CNAME de `www` al tunnel y desplaza al worker
-
-el host docker sigue corriendo con `deploy/museo.compose.yaml`. ojo: la
-imagen que jala es `ghcr.io/donutinit/museo:latest`, y el workflow ya
-no publica imágenes docker — así que serviría la última construida antes
-de la migración.
+El [stack anterior con túnel](04-cloudflare-tunnel.md) es una referencia histórica. El workflow actual ya no publica esa imagen Docker.
 
 ## troubleshooting
 

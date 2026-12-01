@@ -27,6 +27,12 @@ wrangler.jsonc
 .github/workflows/build.yml
 ```
 
+## variantes e historial
+
+`www`, `von`, `dev`, `tube`, `ig` y `raw` son seis presentaciones del mismo archivo. La [tabla de variantes](./docs/03-deploy-cloudflare.md#variantes-del-sitio) indica qué carpeta, configuración y Worker corresponden a cada una.
+
+Las versiones anteriores del código viven en el [historial de `main`](https://github.com/donutinit/museo/commits/main/). Las [corridas de Actions](https://github.com/donutinit/museo/actions/workflows/build.yml) registran qué commit se intentó desplegar y qué pasos terminaron bien.
+
 ## comandos
 
 ```bash
@@ -131,9 +137,7 @@ path `/media/...`. Ver [`docs/03-deploy-cloudflare.md`](./docs/03-deploy-cloudfl
 - [`docs/00-arquitectura.md`](./docs/00-arquitectura.md): panorama técnico.
 - [`docs/01-decisiones-tecnicas.md`](./docs/01-decisiones-tecnicas.md): por qué Astro, por qué R2, qué hacer con los videos.
 - [`docs/03-deploy-cloudflare.md`](./docs/03-deploy-cloudflare.md): deploy y subida de media.
-- [`docs/05-direccion-visual.md`](./docs/05-direccion-visual.md): dirección estética histórica.
-- [`AGENTS.md`](./AGENTS.md): reglas para agentes de código.
-- [`CLAUDE.md`](./CLAUDE.md): notas específicas para Claude.
+- [`docs/05-direccion-visual.md`](./docs/05-direccion-visual.md): sistema visual vigente e historia de la dirección.
 
 `PLAN.md` es local y está ignorado por git. Úsalo para notas vivas, funnels, ideas y trabajo sin publicar.
 
