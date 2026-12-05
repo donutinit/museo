@@ -20,6 +20,14 @@ const cinta = {
   aspect: '16/9' as const,
 };
 
+// la voz en off, de 0:03 a 1:00: el soneto como está escrito en el guion
+const soneto = [
+  ['Amaneció: mostró el alba temprana', 'blanca la hoja que espera los renglones,', 'y sobre ti, tan tuyos, corazones', 'que firmó con su mano la mañana.'],
+  ['De la mitad hacia atrás, ya lejana,', 'tu cuerpo, sin mapa de sus regiones,', 'fue corto el diagnóstico, sin opciones:', 'esto y la vida, juntos, cosa vana.'],
+  ['Ya no te movías, y la alborada', 'seguía entrando, sin hacer rumor,', 'el día blanco que aún permanece.'],
+  ['Te fuiste en paz, y fuiste siempre amada.', 'Contento. Nada pudo ser mejor.', 'Descansa, Mika, que aquí ya amanece.'],
+];
+
 // los créditos, como corren al final de la cinta
 const talento = [
   { papel: 'Mika', quien: 'Mika' },
@@ -67,7 +75,6 @@ const musica = [
           captions={`/captions/${cinta.slug}.vtt`}
           durationLabel={cinta.durationLabel}
           aspect={cinta.aspect}
-          captionsBurned
         />
 
         {/* el trazo de lápiz graso: da la vuelta y se pasa un poco de donde empezó */}
@@ -76,6 +83,15 @@ const musica = [
             d="M160 12 C430 2 760 4 940 10 C990 13 996 60 995 300 C994 480 993 575 940 590 C700 598 300 597 64 590 C10 586 4 520 5 300 C6 90 8 16 70 11 C170 4 270 6 380 13"
           />
         </svg>
+      </div>
+    </section>
+
+    <section class="mika-poema" aria-labelledby="mika-poema-titulo">
+      <h2 class="edge mika-rotulo" id="mika-poema-titulo">lo que mostró el alba</h2>
+      <div class="mika-versos">
+        {soneto.map((estrofa) => (
+          <p>{estrofa.map((verso) => <span>{verso}</span>)}</p>
+        ))}
       </div>
     </section>
 
@@ -167,7 +183,7 @@ const musica = [
   .mika {
     --mika-ancho: min(
       100%,
-      calc((100svh - 18.5rem) * 16 / 9),
+      calc((100svh - 23rem) * 16 / 9),
       84rem
     );
   }
@@ -186,13 +202,23 @@ const musica = [
     --cinta-ancho: 100%;
     --cinta-alto-max: none;
     --cinta-margen-arriba: 0;
+    container-type: inline-size;
+  }
+
+  /* el subtítulo cuelga debajo del trazo, no encima de él */
+  .mika-cuadro :global(.cinta-player[data-texto="on"]) {
+    --cinta-pie: calc(4.5rem + var(--holgura));
+  }
+  .mika-cuadro :global(.cinta-player__subtitulo) {
+    inset-block-start: calc(100% + var(--holgura) + 0.65rem);
   }
 
   .mika-grasa {
     position: absolute;
-    inset: calc(var(--holgura) * -1);
+    inset-block-start: calc(var(--holgura) * -1);
+    inset-inline-start: calc(var(--holgura) * -1);
     inline-size: calc(100% + var(--holgura) * 2);
-    block-size: calc(100% + var(--holgura) * 2);
+    block-size: calc(100cqi * 9 / 16 + var(--holgura) * 2);
     overflow: visible;
     pointer-events: none;
     z-index: 2;
@@ -218,8 +244,30 @@ const musica = [
     to { clip-path: inset(0 0 0 0); }
   }
 
+  /* el soneto de la voz en off: a la izquierda, en una columna centrada */
+  .mika-poema {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin: clamp(3rem, 9vh, 5rem) auto 0;
+  }
+  .mika-versos {
+    display: grid;
+    gap: 1.15em;
+    font-family: var(--f-voz);
+    font-optical-sizing: auto;
+    font-size: clamp(1.0625rem, 2.4vw, 1.3125rem);
+    line-height: 1.55;
+    color: color-mix(in oklab, var(--papel) 90%, transparent);
+  }
+  .mika-versos p { display: grid; }
+  /* un verso que no cabe sigue con sangría, como en la página impresa */
+  .mika-versos span {
+    padding-inline-start: 1.25em;
+    text-indent: -1.25em;
+  }
+
   .mika-gracias {
-    margin-top: calc(var(--holgura) + clamp(2.5rem, 8vh, 4.5rem));
+    margin-top: clamp(3rem, 9vh, 5rem);
     font-family: var(--f-voz);
     font-optical-sizing: auto;
     font-style: italic;
