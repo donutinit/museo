@@ -1,6 +1,6 @@
 /**
  * El reel: la secuencia que se scrollea en portada, una placa a la vez.
- * Aquí los números romanos sí son una secuencia real — vas del i al x en orden —
+ * Aquí los números romanos sí son una secuencia real — vas del i al ix en orden —
  * así que el marcador de posición carga información, no adorno.
  *
  * Las placas de cinta sólo guardan el `slug`: la fuente, el póster, el cuadro y
@@ -50,7 +50,7 @@ const photo = (src: string, alt: string, width: number, height: number): Foto =>
 export const placas: Placa[] = [
   {
     kind: 'video',
-    code: 'i / 10',
+    code: 'i / 9',
     slug: 'entrevista-yolanda',
     where: 'yolanda · monterrey',
     line: 'el archivo se abre como un',
@@ -59,7 +59,7 @@ export const placas: Placa[] = [
   },
   {
     kind: 'grid',
-    code: 'ii / 10',
+    code: 'ii / 9',
     title: 'los',
     titleEm: 'míos',
     caption: 'obra · primer corte',
@@ -76,7 +76,7 @@ export const placas: Placa[] = [
   },
   {
     kind: 'video',
-    code: 'iii / 10',
+    code: 'iii / 9',
     slug: 'presentacion-nave',
     where: 'autódromo · nave',
     line: 'el espacio se mide en',
@@ -84,7 +84,7 @@ export const placas: Placa[] = [
   },
   {
     kind: 'grid',
-    code: 'iv / 10',
+    code: 'iv / 9',
     title: 'rodando.',
     titleEm: 'bicis',
     caption: 'oficio · ruta y polvo',
@@ -105,7 +105,7 @@ export const placas: Placa[] = [
   },
   {
     kind: 'video',
-    code: 'v / 10',
+    code: 'v / 9',
     slug: 'entrevista-missael-vhs',
     where: 'missael · familia',
     line: 'la cinta no',
@@ -113,7 +113,7 @@ export const placas: Placa[] = [
   },
   {
     kind: 'grid',
-    code: 'vi / 10',
+    code: 'vi / 9',
     title: 'monterrey,',
     titleEm: 'piezas',
     caption: 'frames sueltos del archivo',
@@ -132,23 +132,15 @@ export const placas: Placa[] = [
   },
   {
     kind: 'video',
-    code: 'vii / 10',
+    code: 'vii / 9',
     slug: 'parto',
     where: 'parto · personal',
     line: 'el principio se ve',
     lineEm: 'corto',
   },
   {
-    kind: 'video',
-    code: 'viii / 10',
-    slug: 'entrevista-beto',
-    where: 'beto · familia',
-    line: 'todo lo que se quedó',
-    lineEm: 'adentro',
-  },
-  {
     kind: 'grid',
-    code: 'ix / 10',
+    code: 'viii / 9',
     title: 'doña',
     titleEm: 'estéreo',
     caption: 'soda stereo · en vivo',
@@ -161,5 +153,5 @@ export const placas: Placa[] = [
       photo('/media/projects/donaestereso/donaestereso-26.jpg', 'doña estéreo · pieza 26', 1800, 1200),
     ],
   },
-  { kind: 'final', code: 'x / 10', line: 'fin', lineEm: 'del primer acto' },
+  { kind: 'final', code: 'ix / 9', line: 'fin', lineEm: 'del primer acto' },
 ];

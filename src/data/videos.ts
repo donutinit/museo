@@ -29,18 +29,6 @@ export const videos: VideoEntry[] = [
     caption: 'Si yo vuelvo a nacer, yo le pediría a Dios que me diera el mismo padre.',
   },
   {
-    slug: 'entrevista-beto',
-    title: 'Beto — el mayor de los Garza Núñez',
-    kind: 'entrevista',
-    year: 2026,
-    recordedAt: '2026-05-24',
-    durationLabel: '01:38',
-    src: '/media/videos/entrevista-beto-web-20260907.mp4',
-    poster: '/media/video-posters/entrevista-beto.jpg',
-    aspect: '16/9',
-    caption: 'Somos seis hermanos, originalmente. Familia artística.',
-  },
-  {
     slug: 'entrevista-lalo',
     title: 'Lalo — Carlos era bien juguetón',
     kind: 'entrevista',
