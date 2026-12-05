@@ -1,0 +1,295 @@
+---
+/**
+ * Mika. Una cinta que no entra al catálogo: no sale en /obra, ni en las otras
+ * variantes, ni en el mapa del sitio. Se llega por enlace.
+ *
+ * En la hoja de contacto el lápiz graso encierra el cuadro que se queda. Aquí
+ * encierra la cinta entera.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CintaPlayer from '../components/CintaPlayer.astro';
+import { media } from '../lib/media';
+
+const cinta = {
+  slug: 'mika',
+  title: 'Mika',
+  year: 2026,
+  durationLabel: '03:02',
+  src: '/media/videos/mika-web-20261205.mp4',
+  poster: '/media/video-posters/mika.jpg',
+  aspect: '16/9' as const,
+};
+
+// los créditos, como corren al final de la cinta
+const talento = [
+  { papel: 'Mika', quien: 'Mika' },
+  { papel: 'Acicalador de Mika', quien: 'Erick Martínez' },
+  { papel: 'Veterinario', quien: 'Nico Serengueti' },
+];
+
+const musica = [
+  {
+    obra: 'Fuga n.º 24 en si menor, BWV 869',
+    detalle: ['Johann Sebastian Bach', 'al piano, Kimiko Ishizaka', 'grabación de dominio público (CC0 1.0)'],
+  },
+  { obra: 'Buenos días, señor sol', detalle: ['Juan Gabriel'] },
+];
+---
+
+<BaseLayout
+  title="Mika"
+  description="Mika, 2026. Una cinta de Von Diego, Monterrey, Nuevo León."
+  image={cinta.poster}
+  imageWidth={1920}
+  imageHeight={1080}
+  imageAlt="Mika voltea a la cámara con la lengua de fuera"
+  precargar={cinta.poster}
+  noindex
+>
+  <main class="contenedor mika" id="hoja">
+    <header class="mika-cab">
+      <h1 class="mika-nombre">Mika</h1>
+      <p class="mika-borde edge" data-nosnippet>
+        <span class="mika-codigo">cinta · {cinta.slug}</span>
+        <span>{cinta.year}</span>
+        <span>{cinta.durationLabel}</span>
+        <span>monterrey, nuevo león</span>
+      </p>
+    </header>
+
+    <section class="mika-sala" aria-label="Proyección: Mika">
+      <div class="mika-cuadro">
+        <CintaPlayer
+          slug={cinta.slug}
+          title={cinta.title}
+          src={media(cinta.src)}
+          poster={media(cinta.poster)}
+          captions={`/captions/${cinta.slug}.vtt`}
+          durationLabel={cinta.durationLabel}
+          aspect={cinta.aspect}
+          captionsBurned
+        />
+
+        {/* el trazo de lápiz graso: da la vuelta y se pasa un poco de donde empezó */}
+        <svg class="mika-grasa" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path
+            d="M160 12 C430 2 760 4 940 10 C990 13 996 60 995 300 C994 480 993 575 940 590 C700 598 300 597 64 590 C10 586 4 520 5 300 C6 90 8 16 70 11 C170 4 270 6 380 13"
+          />
+        </svg>
+      </div>
+    </section>
+
+    <p class="mika-gracias">Gracias por estar</p>
+
+    <section class="mika-creditos" aria-label="Créditos">
+      <div class="mika-bloque">
+        <h2 class="edge mika-rotulo">talento</h2>
+        <dl class="mika-lista">
+          {talento.map((t) => (
+            <div>
+              <dt>{t.papel}</dt>
+              <dd>{t.quien}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div class="mika-bloque">
+        <h2 class="edge mika-rotulo">música</h2>
+        <dl class="mika-lista">
+          {musica.map((m) => (
+            <div>
+              <dt>{m.obra}</dt>
+              <dd>{m.detalle.map((d) => <span>{d}</span>)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div class="mika-bloque">
+        <h2 class="edge mika-rotulo">dirección, fotografía, sonido y montaje</h2>
+        <p class="mika-firma">Von Diego</p>
+      </div>
+    </section>
+
+    <p class="mika-nico voz">Gracias a Nico por ayudarnos a darle una despedida pacífica a Mika.</p>
+
+    <p class="mika-lugar edge" data-nosnippet>monterrey, nuevo león, méxico · {cinta.year}</p>
+  </main>
+
+  <script>
+    import { velar, dormir } from '../lib/vela';
+
+    // mientras corre la cinta, la pantalla no se apaga
+    const cinta = document.querySelector('.mika video');
+    cinta?.addEventListener('play', velar);
+    cinta?.addEventListener('pause', dormir);
+    cinta?.addEventListener('ended', dormir);
+  </script>
+</BaseLayout>
+
+<style>
+  /* La sala de Mika: la cinta primero, el resto como corre al final de ella. */
+
+  .mika {
+    /* lo que el lápiz se aparta del cuadro */
+    --holgura: clamp(0.7rem, 1.8vw, 1.5rem);
+    padding-top: clamp(1.75rem, 5vh, 3.25rem);
+    padding-bottom: clamp(3rem, 10vh, 6rem);
+  }
+
+  .mika-cab {
+    display: grid;
+    gap: 0.6rem;
+    margin-inline: auto;
+    inline-size: calc(var(--mika-ancho) - var(--holgura) * 2);
+  }
+
+  .mika-nombre {
+    font-family: var(--f-voz);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-size: clamp(2.5rem, 6.5vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: var(--papel);
+  }
+
+  .mika-borde {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+    letter-spacing: 0.09em;
+  }
+  .mika-codigo { color: var(--verde); }
+
+  /* la cinta cabe entera en la primera ventana, con el lápiz alrededor */
+  .mika {
+    --mika-ancho: min(
+      100%,
+      calc((100svh - 18.5rem) * 16 / 9),
+      84rem
+    );
+  }
+
+  .mika-sala {
+    display: grid;
+    justify-items: center;
+    margin-top: calc(var(--holgura) + clamp(1rem, 3vh, 1.75rem));
+  }
+
+  .mika-cuadro {
+    position: relative;
+    display: grid;
+    inline-size: calc(var(--mika-ancho) - var(--holgura) * 2);
+    min-inline-size: min(100%, 16rem);
+    --cinta-ancho: 100%;
+    --cinta-alto-max: none;
+    --cinta-margen-arriba: 0;
+  }
+
+  .mika-grasa {
+    position: absolute;
+    inset: calc(var(--holgura) * -1);
+    inline-size: calc(100% + var(--holgura) * 2);
+    block-size: calc(100% + var(--holgura) * 2);
+    overflow: visible;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .mika-grasa path {
+    fill: none;
+    stroke: var(--grasa);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.92;
+  }
+
+  /* el trazo se hace una vez, al llegar */
+  @media (prefers-reduced-motion: no-preference) {
+    .mika-grasa {
+      animation: mika-trazo 1.6s var(--ease-in-out) 0.5s both;
+    }
+  }
+  @keyframes mika-trazo {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  .mika-gracias {
+    margin-top: calc(var(--holgura) + clamp(2.5rem, 8vh, 4.5rem));
+    font-family: var(--f-voz);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+    line-height: 1.2;
+    text-align: center;
+    color: var(--papel);
+  }
+
+  .mika-creditos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 3rem) clamp(2rem, 5vw, 4rem);
+    max-inline-size: 62rem;
+    margin: clamp(3rem, 10vh, 5.5rem) auto 0;
+    padding-top: clamp(1.75rem, 4vh, 2.5rem);
+    border-top: 1px solid var(--linea);
+  }
+  @media (min-width: 48rem) {
+    .mika-creditos { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+    .mika-bloque:last-child { grid-column: 1 / -1; }
+  }
+  .mika-bloque { min-inline-size: 0; }
+
+  .mika-rotulo {
+    margin-bottom: 0.9rem;
+    letter-spacing: 0.12em;
+  }
+
+  .mika-lista { display: grid; gap: 0.85rem; }
+  .mika-lista > div {
+    display: grid;
+    gap: 0.15rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--linea);
+  }
+  .mika-lista dt {
+    font-family: var(--f-edge);
+    font-size: 0.8125rem;
+    font-stretch: 80%;
+    color: var(--polvo);
+  }
+  .mika-lista dd {
+    display: grid;
+    font-family: var(--f-edge);
+    font-size: 1rem;
+    font-stretch: 84%;
+    color: var(--papel);
+  }
+  .mika-lista dd span + span {
+    font-size: 0.8125rem;
+    color: color-mix(in oklab, var(--papel) 72%, transparent);
+  }
+
+  .mika-firma {
+    font-family: var(--f-edge);
+    font-size: 1rem;
+    font-stretch: 84%;
+    color: var(--papel);
+  }
+
+  .mika-nico {
+    max-inline-size: 62rem;
+    margin: clamp(2.5rem, 7vh, 4rem) auto 0;
+    font-style: italic;
+  }
+
+  .mika-lugar {
+    max-inline-size: 62rem;
+    margin: 1.25rem auto 0;
+    letter-spacing: 0.09em;
+  }
+</style>

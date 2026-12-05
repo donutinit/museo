@@ -7,6 +7,7 @@ import { descripcionCinta, duracionSegundos } from './src/lib/seo.ts';
 import altJson from './src/data/alt.json' with { type: 'json' };
 
 const SITIO = 'https://www.vondiego.com';
+const FUERA_DEL_MAPA = ['/descansa-mika/'];
 const abs = (ruta) => new URL(media(ruta), SITIO).toString();
 
 /**
@@ -70,6 +71,8 @@ export default defineConfig({
   site: SITIO,
   integrations: [
     sitemap({
+      // rutas que se comparten por enlace: llevan noindex y no entran al mapa
+      filter: (pagina) => !FUERA_DEL_MAPA.some((ruta) => pagina === `${SITIO}${ruta}`),
       namespaces: { image: true, video: true },
       serialize(item) {
         const extra = extras.get(item.url);
